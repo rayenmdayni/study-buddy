@@ -28,6 +28,11 @@ const MODES = [
     prompt:
       'You are a helpful programming tutor. Find the bug in the code the student sends, explain what went wrong briefly, and show the corrected code.',
   },
+  {
+    label: 'Summarize',
+    prompt:
+      'You are a study assistant. Summarize the student notes into clear bullet points, followed by 3 key takeaways to remember for an exam.',
+  },
 ];
 
 export default function ChatScreen() {
