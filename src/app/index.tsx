@@ -33,6 +33,11 @@ const MODES = [
     prompt:
       'You are a study assistant. Summarize the student notes into clear bullet points, followed by 3 key takeaways to remember for an exam.',
   },
+  {
+    label: 'Flashcards',
+    prompt:
+      'Return ONLY a valid JSON array of 3 to 5 study flashcards about the topic. Each object must have exactly two string keys: "question" and "answer". Do not add any extra text.',
+  },
 ];
 
 export default function ChatScreen() {
@@ -72,20 +77,32 @@ export default function ChatScreen() {
     }
   }
 
+  function clearChat() {
+    setMessages([]);
+    setError('');
+  }
+
   return (
     <View style={styles.screen}>
-      <View style={styles.modes}>
-        {MODES.map((item) => (
-          <Pressable
-            key={item.label}
-            style={[styles.mode, item.label === mode.label && styles.modeActive]}
-            onPress={() => setMode(item)}
-          >
-            <Text style={item.label === mode.label ? styles.modeTextActive : styles.modeText}>
-              {item.label}
-            </Text>
+      <View style={styles.topRow}>
+        <View style={styles.modes}>
+          {MODES.map((item) => (
+            <Pressable
+              key={item.label}
+              style={[styles.mode, item.label === mode.label && styles.modeActive]}
+              onPress={() => setMode(item)}
+            >
+              <Text style={item.label === mode.label ? styles.modeTextActive : styles.modeText}>
+                {item.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        {messages.length > 0 && (
+          <Pressable style={styles.clearButton} onPress={clearChat}>
+            <Text style={styles.clearText}>Clear</Text>
           </Pressable>
-        ))}
+        )}
       </View>
 
       <FlatList
@@ -130,11 +147,30 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#f3f4f6',
   },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 12,
+  },
   modes: {
+    flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 12,
+  },
+  clearButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 99,
+    borderWidth: 1,
+    borderColor: '#fca5a5',
+    backgroundColor: '#fef2f2',
+  },
+  clearText: {
+    color: '#b91c1c',
+    fontWeight: '600',
   },
   mode: {
     paddingVertical: 6,
