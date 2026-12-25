@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import MessageBubble from '@/components/MessageBubble';
 import { askModel, Message } from '@/lib/ai';
@@ -10,9 +18,11 @@ const PROMPT =
 export default function ChatScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   async function send() {
-    if (text.trim() === '') return;
+    if (text.trim() === '' || loading) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -20,16 +30,25 @@ export default function ChatScreen() {
       content: text.trim(),
     };
     const history = [...messages, userMessage];
+
     setMessages(history);
     setText('');
+    setError('');
+    setLoading(true);
 
-    const answer = await askModel(PROMPT, history);
-    const assistantMessage: Message = {
-      id: Date.now().toString() + '-a',
-      role: 'assistant',
-      content: answer,
-    };
-    setMessages([...history, assistantMessage]);
+    try {
+      const answer = await askModel(PROMPT, history);
+      const assistantMessage: Message = {
+        id: Date.now().toString() + '-a',
+        role: 'assistant',
+        content: answer,
+      };
+      setMessages([...history, assistantMessage]);
+    } catch {
+      setError('Cannot reach LM Studio. Is the server started, with a model loaded?');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -42,6 +61,14 @@ export default function ChatScreen() {
         ListEmptyComponent={<Text style={styles.empty}>Ask me anything about your courses.</Text>}
       />
 
+      {loading && (
+        <View style={styles.status}>
+          <ActivityIndicator />
+          <Text style={styles.statusText}>Thinking…</Text>
+        </View>
+      )}
+      {error !== '' && <Text style={styles.error}>{error}</Text>}
+
       <View style={styles.inputRow}>
         <TextInput
           style={styles.input}
@@ -51,9 +78,9 @@ export default function ChatScreen() {
           multiline
         />
         <Pressable
-          style={[styles.send, text.trim() === '' && styles.sendDisabled]}
+          style={[styles.send, (loading || text.trim() === '') && styles.sendDisabled]}
           onPress={send}
-          disabled={text.trim() === ''}
+          disabled={loading || text.trim() === ''}
         >
           <Text style={styles.sendText}>Send</Text>
         </Pressable>
@@ -75,6 +102,19 @@ const styles = StyleSheet.create({
     color: '#6b7280',
     textAlign: 'center',
     marginTop: 40,
+  },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  statusText: {
+    color: '#6b7280',
+  },
+  error: {
+    color: '#b91c1c',
+    marginBottom: 8,
   },
   inputRow: {
     flexDirection: 'row',
